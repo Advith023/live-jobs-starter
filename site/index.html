@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live jobs board</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1 id="title">Live jobs board</h1>
+  <p id="tagline"></p>
+</header>
+<main>
+  <form id="filters" role="search">
+    <label>Job title or company <input id="q" type="search" placeholder="e.g. engineer"></label>
+    <label>Location <input id="place" type="search" placeholder="e.g. London"></label>
+    <label>Company <select id="company"><option value="">All companies</option></select></label>
+    <label class="tick"><input id="remote" type="checkbox"> Remote only</label>
+  </form>
+  <p id="count" role="status">Loading jobs…</p>
+  <ul id="jobs"></ul>
+  <button id="more" type="button" hidden>Show more</button>
+</main>
+<footer>
+  <p>Always check the details on the company's own page before you apply.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

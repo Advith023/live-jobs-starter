@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.DS_Store
+# written by fetch_jobs.py, never committed
+site/jobs.json

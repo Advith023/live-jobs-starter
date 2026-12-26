@@ -1,0 +1,12 @@
+{
+  "title": "My live jobs board",
+  "tagline": "Live roles, straight from each company's own careers page.",
+  "colour": "#1f5f8b",
+  "only_locations": [],
+  "companies": [
+    { "name": "Khan Academy", "system": "greenhouse", "board": "khanacademy" },
+    { "name": "Wikimedia Foundation", "system": "greenhouse", "board": "wikimedia" },
+    { "name": "Duolingo", "system": "greenhouse", "board": "duolingo" },
+    { "name": "Kpler", "system": "lever", "board": "kpler" }
+  ]
+}
