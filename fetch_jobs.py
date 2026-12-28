@@ -24,6 +24,41 @@ KEEP_DAYS = 3  # if a board can't be reached, keep its last known jobs for this 
 USER_AGENT = "live-jobs-starter (+https://github.com/" + os.environ.get("GITHUB_REPOSITORY", "") + ")"
 
 
+# ---------- saying clearly what went wrong
+
+class BadConfig(Exception):
+    """config.json has a mistake the person can fix."""
+
+    def __init__(self, message, line=1):
+        super().__init__(message)
+        self.line = line
+
+
+def flag(level, message, line=1):
+    """On GitHub, also show the message at the top of the run, so nobody has to dig through the log."""
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        text = message.replace("%", "%25").replace("\r", " ").replace("\n", " ")
+        print(f"::{level} file=config.json,line={line}::{text}")
+
+
+def read_config(text):
+    try:
+        config = json.loads(text)
+    except json.JSONDecodeError as e:
+        raise BadConfig(f"config.json has a typing mistake at or just before line {e.lineno}. "
+                        "Look for a missing comma or quote mark, or a comma after the last item in a list.", e.lineno) from None
+    if not isinstance(config, dict) or not config.get("title"):
+        raise BadConfig('config.json needs a "title".')
+    companies = config.get("companies")
+    if not isinstance(companies, list) or not companies:
+        raise BadConfig('config.json needs at least one company in "companies".')
+    for n, c in enumerate(companies, 1):
+        missing = [k for k in ("name", "system", "board") if not isinstance(c, dict) or not c.get(k)]
+        if missing:
+            raise BadConfig(f"Company number {n} in config.json is missing: {', '.join(missing)}.")
+    return config
+
+
 # ---------- reading the web
 
 class Unreachable(Exception):
@@ -135,6 +170,7 @@ def build(config, previous):
             live = last_known(name, previous)
             problems.append({"company": name, "reason": str(e), "kept": len(live)})
             print(f"{name}: couldn't be read ({e}). Kept {len(live)} jobs from last time")
+            flag("warning", f"{name} couldn't be read: {e}. Showing {len(live)} of its jobs from last time.")
         jobs += live
     unique = list({j["url"]: j for j in jobs}.values())
     unique.sort(key=lambda j: j.get("posted") or "", reverse=True)
@@ -143,9 +179,16 @@ def build(config, previous):
 
 
 def main():
-    result = build(json.loads(CONFIG.read_text()), load_previous())
+    try:
+        config = read_config(CONFIG.read_text(encoding="utf-8"))
+    except BadConfig as e:
+        print(f"{e}\nThe site is left as it was.")
+        flag("error", str(e), e.line)
+        return 1
+    result = build(config, load_previous())
     if not result["jobs"] and result["problems"]:
         print("Nothing could be read, so the site is left as it was.")
+        flag("error", "None of your companies could be read, so the site is left as it was. Check the names in config.json.")
         return 1
     OUT.write_text(json.dumps(result, ensure_ascii=False, indent=1))
     print(f"Done: {len(result['jobs'])} jobs written to {OUT.relative_to(ROOT)}")

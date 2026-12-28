@@ -2,7 +2,15 @@
 
 Build your own live jobs website from public careers boards. You choose the companies, and it updates itself every day on GitHub Pages for free.
 
+**[See the live demo](https://advith023.github.io/live-jobs-starter/)**
+
+<img src="images/example.png" width="640" alt="An example site: a coloured header with the title, search boxes, and a list of jobs">
+
+*Picture made with example data.*
+
 It's small on purpose: one Python file, one web page and one settings file. No server, no database, nothing to install.
+
+**New here? Start with [the guide](GUIDE.md).** It shows you how to use it, learn from it and change it.
 
 ## Get your own site in five steps
 
@@ -11,6 +19,8 @@ It's small on purpose: one Python file, one web page and one settings file. No s
 3. Open `config.json`, click the pencil, and change the title and companies.
 4. Commit the change. That starts the first update.
 5. Watch it on the **Actions** tab. When it turns green, your site is at `https://YOUR-NAME.github.io/YOUR-REPO/`.
+
+Not working? See [Something not working?](#something-not-working)
 
 ## Choose your companies
 
@@ -62,7 +72,7 @@ GitHub Actions runs `fetch_jobs.py` once a day and publishes the `site` folder.
 Two ideas in the code are worth knowing:
 
 - **Silence isn't zero.** If a board can't be reached, that doesn't mean it has no jobs. The last known jobs stay up for three days with a "Not refreshed since" label.
-- **New South Wales isn't Wales.** Places are compared whole, not as bits of text.
+- **New South Wales isn't Wales.** Each part of a place is compared on its own, so "Wales" finds "Cardiff, Wales" but not "Sydney, New South Wales".
 
 ## Add another job system
 
@@ -75,6 +85,19 @@ def my_system(board):
 
 READERS = {"greenhouse": greenhouse, "lever": lever, "my_system": my_system}
 ```
+
+## Something not working?
+
+Open the **Actions** tab and click the newest run. Any mistakes are listed there in plain words.
+
+| What you see | What to do |
+|---|---|
+| A green tick, but no website | GitHub Pages was off, so nothing was published. Go to your repository's **Settings**, then **Pages**, and set **Source** to **GitHub Actions**. Then open **Actions**, choose **Update jobs** and click **Run workflow**. |
+| `publish` is grey (skipped) | The same as above. The very first run often looks like this. |
+| A red cross that mentions `config.json` | There's a typing mistake near the line it names. Look for a missing comma or quote mark. The last company in the list has no comma after it. |
+| A company is missing | Look for a warning on the run. The `board` name may be wrong, or the company may use a different job system. |
+| "404" or "There isn't a GitHub Pages site here" | Check the address: `https://YOUR-NAME.github.io/YOUR-REPO/`, not the github.com one. |
+| No jobs after setting `only_locations` | It needs the place as the company writes it. `UK` doesn't match a job listed only as `London`. |
 
 ## Good to know
 
