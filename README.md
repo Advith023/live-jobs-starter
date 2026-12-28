@@ -10,6 +10,8 @@ Build your own live jobs website from public careers boards. You choose the comp
 
 It's small on purpose: one Python file, one web page and one settings file. No server, no database, nothing to install.
 
+**New here? Start with [the guide](GUIDE.md).** It shows you how to use it, learn from it and change it.
+
 ## Get your own site in five steps
 
 1. Click **Use this template**, then **Create a new repository**. Make it public, as free GitHub Pages needs that.
