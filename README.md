@@ -27,15 +27,15 @@ Not working? See [Something not working?](#something-not-working)
 Each company needs three things in `config.json`:
 
 ```json
-{ "name": "Khan Academy", "system": "greenhouse", "board": "khanacademy" }
+{ "name": "Example Company", "system": "greenhouse", "board": "examplecompany" }
 ```
 
 Open the company's careers page, click a job and look at the address:
 
 | The address looks like | `system` | `board` |
 |---|---|---|
-| `job-boards.greenhouse.io/khanacademy/jobs/...` | `greenhouse` | `khanacademy` |
-| `jobs.lever.co/kpler/...` | `lever` | `kpler` |
+| `job-boards.greenhouse.io/examplecompany/jobs/...` | `greenhouse` | `examplecompany` |
+| `jobs.lever.co/examplecompany/...` | `lever` | `examplecompany` |
 
 If the address has `gh_jid` in it, the company uses Greenhouse. The board name is usually the company name in lower case with no spaces.
 
