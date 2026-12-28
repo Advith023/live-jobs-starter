@@ -47,6 +47,27 @@ class Places(unittest.TestCase):
         self.assertGreater(fj.job("a", "", "", early)["posted"], fj.job("b", "", "", late)["posted"])
 
 
+class Config(unittest.TestCase):
+    def test_a_typing_mistake_names_the_line(self):
+        with self.assertRaises(fj.BadConfig) as caught:
+            fj.read_config('{\n "title": "Test"\n "companies": []\n}')
+        self.assertIn("line 3", str(caught.exception))
+        self.assertEqual(caught.exception.line, 3)
+
+    def test_missing_details_are_named(self):
+        with self.assertRaisesRegex(fj.BadConfig, "number 1.*missing: board"):
+            fj.read_config('{"title": "Test", "companies": [{"name": "Acme", "system": "lever"}]}')
+
+    def test_the_included_config_is_fine(self):
+        self.assertTrue(fj.read_config(fj.CONFIG.read_text(encoding="utf-8"))["companies"])
+
+    def test_problems_show_up_on_the_github_run(self):
+        with mock.patch.dict("os.environ", {"GITHUB_ACTIONS": "true"}), mock.patch("builtins.print") as said, \
+                mock.patch.object(fj, "get_json", side_effect=fj.Unreachable("board not found")):
+            fj.build(CONFIG, {})
+        self.assertTrue(any(str(c.args[0]).startswith("::warning") and "Acme" in c.args[0] for c in said.call_args_list))
+
+
 class Failures(unittest.TestCase):
     def run_with(self, previous, **reply):
         with mock.patch.object(fj, "get_json", **reply):

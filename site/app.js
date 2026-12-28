@@ -14,13 +14,18 @@ function add(parent, tag, text, cls) {
   return el;
 }
 
+// Same idea as place_matches in fetch_jobs.py: "Wales" finds "Cardiff, Wales" but not "Sydney, New South Wales".
+// Each part of a location has to start with what was typed, so "Lon" still finds "London".
+const places = (text) => text.toLowerCase().split(/[,;/|•()]| - | or /).map((p) => p.trim()).filter(Boolean);
+const inPlace = (location, typed) => { const parts = places(location); return places(typed).every((t) => parts.some((p) => p.startsWith(t))); };
+
 function matching() {
   const words = $("q").value.toLowerCase().split(/\s+/).filter(Boolean);
-  const place = $("place").value.trim().toLowerCase();
+  const place = $("place").value;
   return jobs.filter((j) => {
     const text = (j.title + " " + j.company).toLowerCase();
     return words.every((w) => text.includes(w))
-      && (!place || j.location.toLowerCase().includes(place))
+      && inPlace(j.location, place)
       && (!$("company").value || j.company === $("company").value)
       && (!$("remote").checked || j.remote);
   });
@@ -37,7 +42,7 @@ function draw() {
     add(li, "strong", j.company);
     const details = add(li, "p", "", "details");
     if (j.location) add(details, "span", j.location);
-    if (j.remote) add(details, "span", "Remote", "tag");
+    if (j.remote && !/\bremote\b/i.test(j.location)) add(details, "span", "Remote", "tag");
     if (j.posted) add(details, "span", "Posted " + day(j.posted));
     if (j.last_seen) add(details, "span", "Not refreshed since " + day(j.last_seen), "tag");
     $("jobs").append(li);
